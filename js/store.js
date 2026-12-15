@@ -5,7 +5,7 @@ import { evaluate, BADGES, tripContains } from './engine.js';
 const KEY = 'kruger-spotter-web-v1';
 const blank = () => ({
   v: 1, name: 'My field journal', sightings: [], wishlist: [], checkIns: [], trips: [], earned: {},
-  theme: 'system', celebrate: true, tripPromptDismissed: false, demoNoteDismissed: false, nextId: 1,
+  theme: 'light', celebrate: true, tripPromptDismissed: false, demoNoteDismissed: false, nextId: 1,
 });
 function load() {
   try { const raw = localStorage.getItem(KEY); if (raw) return { ...blank(), ...JSON.parse(raw) }; } catch (e) { /* private mode or bad data */ }
