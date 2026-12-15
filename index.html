@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kruger Spotter (web demo)</title>
+<meta name="description" content="A web demo of Kruger Spotter, an offline wildlife checklist for Kruger National Park. Try the mobile app's screens in your browser.">
+<meta name="theme-color" content="#E4E0C8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="stage">
+  <div id="app" role="application" aria-label="Kruger Spotter web demo">
+    <main id="screen"></main>
+    <nav id="tabs" aria-label="Main"></nav>
+    <div id="layer"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <p id="desk-note">Web demo of the Kruger Spotter Android app. Best viewed on a phone; on a computer it shows at phone size.</p>
+</div>
+<noscript>This demo needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

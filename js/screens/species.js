@@ -1,0 +1,119 @@
+import { h, add, clear, icon, starIcon } from '../util.js';
+import { D, RARITY_LABEL, rarityIdx } from '../data.js';
+import { GROUPS, groupsFor, inGroup, OTHER } from '../groups.js';
+import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfirmToClear } from '../store.js';
+import { confirmDialog, toast } from '../ui.js';
+
+// Filter state lives for the session, so coming back from a species page keeps your place.
+export const F = { cat: null, group: null, wish: false, unseen: false, q: '' };
+const PAGE = 60;
+
+export function thumb(s, cls = '') {
+  return h('img', { class: 'thumb ' + cls, src: 'assets/' + s.image.file, alt: '', loading: 'lazy', decoding: 'async', width: 56, height: 56 });
+}
+
+export function rarityText(s) { return rarityIdx(s.rarity) >= 2 ? RARITY_LABEL[s.rarity] : ''; }
+
+/** Ticks or un-ticks one species. Quick tick = one sighting now. */
+export async function toggleTick(s, after) {
+  const n = counts().get(s.id) || 0;
+  if (n === 0) {
+    addSighting(s.id, {}, { render: false });
+    toast(`Ticked ${s.commonName}`);
+  } else {
+    if (needsConfirmToClear(s.id)) {
+      const ok = await confirmDialog({ title: `Remove ${s.commonName}?`, body: 'This removes it from your journal, with all the sightings you logged. It cannot be undone.', ok: 'Remove' });
+      if (!ok) return;
+    }
+    deleteSpecies(s.id, { render: false });
+  }
+  after?.();
+}
+
+export function SpeciesScreen() {
+  const root = h('div');
+  const header = h('div');
+  const list = h('div', { role: 'list' });
+  const sentinel = h('div', { style: { height: '1px' } });
+  root.append(header, list, sentinel);
+  let items = [], shown = 0, io;
+
+  const matches = (s, seen) => {
+    if (F.cat && s.categoryId !== F.cat) return false;
+    if (F.group && !inGroup(s, F.group)) return false;
+    if (F.wish && !isWished(s.id)) return false;
+    if (F.unseen && seen.has(s.id)) return false;
+    if (F.q) { const q = F.q.toLowerCase(); if (!s.commonName.toLowerCase().includes(q) && !s.scientificName.toLowerCase().includes(q)) return false; }
+    return true;
+  };
+
+  function paintRow(el, s) {
+    const seenN = counts().get(s.id) || 0;
+    const on = seenN > 0;
+    const ring = el.querySelector('.ring');
+    ring.classList.toggle('on', on);
+    ring.setAttribute('aria-label', (on ? 'Seen: ' : 'I have seen ') + s.commonName);
+    ring.setAttribute('aria-pressed', on ? 'true' : 'false');
+    ring.replaceChildren(on ? icon('check') : '');
+    const star = el.querySelector('.star');
+    star.hidden = on;
+    star.replaceChildren(starIcon(isWished(s.id)));
+    star.setAttribute('aria-label', (isWished(s.id) ? 'Remove from want to see: ' : 'Want to see ') + s.commonName);
+  }
+  function row(s) {
+    const el = h('div', { class: 'srow', role: 'listitem', 'data-id': s.id },
+      thumb(s),
+      h('div', { class: 'sbody' }, h('div', { class: 'sname' }, s.commonName), h('div', { class: 'ssci' }, s.scientificName),
+        rarityText(s) && h('div', { class: 'srar' }, rarityText(s))),
+      h('button', { class: 'star', onclick: (e) => { e.stopPropagation(); toggleWish(s.id, { render: false }); paintRow(el, s); if (F.wish) refresh(); } }),
+      h('button', { class: 'ring', onclick: (e) => { e.stopPropagation(); toggleTick(s, () => { paintRow(el, s); updateSub(); if (F.unseen) refresh(); }); } }));
+    el.addEventListener('click', () => { location.hash = '#/species/' + s.id; });
+    paintRow(el, s);
+    return el;
+  }
+  function more() {
+    const end = Math.min(items.length, shown + PAGE);
+    const frag = document.createDocumentFragment();
+    for (; shown < end; shown++) frag.append(row(items[shown]));
+    list.append(frag);
+  }
+  const sub = h('p', { class: 'sub' });
+  function updateSub() {
+    const seen = counts();
+    const scope = D.species.filter((s) => (!F.cat || s.categoryId === F.cat));
+    sub.textContent = `${scope.filter((s) => seen.has(s.id)).length} of ${scope.length} seen. Tap the ring to tick.`;
+  }
+  function refresh() {
+    const seen = counts();
+    items = D.species.filter((s) => matches(s, seen));
+    shown = 0;
+    clear(list);
+    if (!items.length) list.append(h('div', { class: 'empty' },
+      F.wish && !F.q && !F.cat && !F.unseen ? 'Your wishlist is empty. Tap the star beside anything you hope to see.' : 'Nothing matches. Try a different name or clear the filters.'));
+    more();
+    updateSub();
+  }
+  function buildHeader() {
+    clear(header);
+    const chip = (label, on, fn) => h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
+    const catChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' },
+      ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; buildHeader(); refresh(); })),
+      chip('Want to see', F.wish, () => { F.wish = !F.wish; buildHeader(); refresh(); }),
+      chip('Unseen', F.unseen, () => { F.unseen = !F.unseen; buildHeader(); refresh(); }));
+    const gs = F.cat ? groupsFor(F.cat) : [];
+    const groupChips = gs.length ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Groups' },
+      ...gs.map((g) => chip(g.label, F.group === g.id, () => { F.group = F.group === g.id ? null : g.id; buildHeader(); refresh(); })),
+      chip('Everything else', F.group === OTHER, () => { F.group = F.group === OTHER ? null : OTHER; buildHeader(); refresh(); })) : null;
+    const input = h('input', { type: 'search', placeholder: 'Search species', 'aria-label': 'Search species', value: F.q, autocomplete: 'off', autocapitalize: 'off' });
+    let t = 0;
+    input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { F.q = input.value; refresh(); }, 120); });
+    add(header, [
+      h('h1', null, F.cat ? (F.cat === 'plants' ? 'Trees & plants' : D.catName[F.cat]) : 'Species'), sub,
+      h('label', { class: 'search' }, icon('search'), input), catChips, groupChips]);
+  }
+  buildHeader();
+  refresh();
+  io = new IntersectionObserver((e) => { if (e[0].isIntersecting && shown < items.length) more(); }, { root: document.getElementById('screen'), rootMargin: '600px' });
+  io.observe(sentinel);
+  return root;
+}

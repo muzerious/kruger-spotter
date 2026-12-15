@@ -1,0 +1,12 @@
+{
+  "name": "Kruger Spotter (web demo)",
+  "short_name": "Kruger Spotter",
+  "description": "A web demo of the Kruger Spotter wildlife checklist for Kruger National Park.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E4E0C8",
+  "theme_color": "#E4E0C8",
+  "icons": [{ "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
