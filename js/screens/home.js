@@ -4,7 +4,7 @@ import { BADGES } from '../engine.js';
 import { S, counts, isWished, activeTrip, tripSpeciesCount, startTrip, setField, getProgress, replaceJournal } from '../store.js';
 import { promptDialog, stamp } from '../ui.js';
 import { sampleJournal } from '../sample.js';
-import { thumb } from './species.js';
+import { thumb, openAddSighting } from './species.js';
 
 const BIG5 = [[['lion'], 'Lion'], [['leopard'], 'Leopard'], [['african-elephant'], 'Elephant'], [['cape-buffalo'], 'Buffalo'], [['black-rhinoceros', 'white-rhinoceros'], 'Rhino']];
 
@@ -30,6 +30,7 @@ export function HomeScreen() {
     h('div', { class: 'pills' },
       trip ? h('button', { class: 'pill-btn fill', onclick: () => { location.hash = '#/trip/' + trip.id; } }, `On a trip \u00B7 ${plural(tripSpeciesCount(trip), 'species', 'species')}`)
         : h('button', { class: 'pill-btn', onclick: askStartTrip }, icon('add'), 'Start a trip'),
+      h('button', { class: 'pill-btn', onclick: openAddSighting }, icon('search'), 'Add sighting'),
       h('button', { class: 'pill-btn', onclick: () => { location.hash = '#/checkin'; } }, icon('place'), 'Check in')),
     demoBanner());
 

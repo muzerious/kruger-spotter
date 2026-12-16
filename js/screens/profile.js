@@ -2,8 +2,8 @@ import { h, icon, fmtDate, plural } from '../util.js';
 import { D, RARITY_LABEL, rarityIdx } from '../data.js';
 import { BADGES, tripContains } from '../engine.js';
 import { S, counts, activeTrip, tripSpeciesCount, getProgress } from '../store.js';
-import { promptDialog } from '../ui.js';
-import { setField } from '../store.js';
+import { promptDialog, pastTripDialog } from '../ui.js';
+import { setField, addPastTrip } from '../store.js';
 import { askStartTrip, demoBanner } from './home.js';
 import { PlusSection } from './plusui.js';
 
@@ -41,7 +41,9 @@ export function ProfileScreen() {
   const list = h('div', { class: 'list' });
   trips.forEach((t) => list.append(h('a', { href: '#/trip/' + t.id }, h('span', null, h('div', { class: 't' }, t.name), h('div', { class: 's' }, `${fmtDate(t.start)}${t.end ? ' to ' + fmtDate(t.end) : ' \u00B7 in progress'} \u00B7 ${plural(tripSpeciesCount(t), 'species', 'species')}`)), icon('chevronr'))));
   root.append(list);
-  if (!activeTrip()) root.append(h('div', { class: 'pills' }, h('button', { class: 'pill-btn', onclick: askStartTrip }, icon('add'), 'Start a trip')));
+  root.append(h('div', { class: 'pills' },
+    !activeTrip() && h('button', { class: 'pill-btn', onclick: askStartTrip }, icon('add'), 'Start a trip'),
+    h('button', { class: 'pill-btn', onclick: () => pastTripDialog(addPastTrip) }, 'Add a past trip')));
   return root;
 }
 const tile = (b, s) => h('div', { class: 'tile' }, h('b', null, b), h('span', null, s));

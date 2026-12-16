@@ -58,6 +58,23 @@ export function promptDialog({ title, label, value = '', ok = 'Save', placeholde
     const close = openLayer(dlg, { mid: true, onClose: () => resolve(result) });
   });
 }
+/** Name and first and last day. `save` returns an error message to show, or null when done. */
+export function pastTripDialog(save) {
+  const day = (offset) => { const d = new Date(Date.now() - offset * 86400000); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+  const name = h('input', { type: 'text', maxlength: '60', placeholder: 'Trip name', 'aria-label': 'Trip name' });
+  const from = h('input', { type: 'date', value: day(1), max: day(0), 'aria-label': 'First day' });
+  const to = h('input', { type: 'date', value: day(1), max: day(0), 'aria-label': 'Last day' });
+  from.addEventListener('change', () => { if (to.value < from.value) to.value = from.value; });
+  const error = h('p', { class: 'accent', role: 'alert' });
+  const dlg = h('div', { class: 'dialog', role: 'dialog', 'aria-label': 'Add a past trip' },
+    h('h3', null, 'Add a past trip'), h('p', { class: 'muted' }, 'Sightings and check-ins dated on these days will be part of it.'), name,
+    h('label', { class: 'field' }, h('span', { class: 'label' }, 'First day'), from), h('label', { class: 'field' }, h('span', { class: 'label' }, 'Last day'), to), error,
+    h('div', { class: 'acts' },
+      h('button', { class: 'tbtn', onclick: () => close() }, 'Cancel'),
+      h('button', { class: 'tbtn', onclick: () => { const e = save(name.value, from.value, to.value); if (e) error.textContent = e; else close(); } }, 'Add trip')));
+  const close = openLayer(dlg, { mid: true });
+}
+
 export function infoDialog({ title, nodes, ok = 'Close' }) {
   const dlg = h('div', { class: 'dialog', role: 'dialog', 'aria-label': title }, h('h3', null, title), nodes,
     h('div', { class: 'acts' }, h('button', { class: 'tbtn', onclick: () => close() }, ok)));

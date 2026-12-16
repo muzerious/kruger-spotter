@@ -98,6 +98,20 @@ export function startTrip(name) {
   S.tripPromptDismissed = true;
   commit();
 }
+/** A visit added after the fact. Whole local days, never into the future, never overlapping another trip. Returns an error message, or null. */
+export function addPastTrip(name, from, to) {
+  if (!from || !to) return 'Pick both days.';
+  if (to < from) return 'The last day is before the first day.';
+  const start = new Date(from + 'T00:00:00').getTime();
+  if (start > Date.now()) return 'The first day is in the future.';
+  const end = Math.min(new Date(to + 'T23:59:59.999').getTime(), Date.now());
+  const clash = S.trips.find((t) => t.start <= end && (t.end ?? Infinity) >= start);
+  if (clash) return `Those days overlap your trip "${clash.name}".`;
+  S.trips.push({ id: S.nextId++, name: name.trim() || 'Past trip', start, end });
+  S.tripPromptDismissed = true;
+  commit();
+  return null;
+}
 export function endTrip(id) { const t = S.trips.find((x) => x.id === id); if (t) { t.end = Date.now(); commit(); } }
 export function resumeTrip(id) { const t = S.trips.find((x) => x.id === id); if (t && !activeTrip()) { t.end = null; commit(); return true; } return false; }
 export function deleteTrip(id) { S.trips = S.trips.filter((x) => x.id !== id); commit(); }

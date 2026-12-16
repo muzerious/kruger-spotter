@@ -225,3 +225,5 @@ h2 small{font:500 .85rem var(--sans);color:var(--primary)}
   #printroot td:last-child{text-align:right;white-space:nowrap}
   #printroot tr{break-inside:avoid}
 }
+
+.srow .star[hidden]{display:none}

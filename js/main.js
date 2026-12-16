@@ -13,7 +13,7 @@ import { CheckInScreen } from './screens/checkin.js';
 import { SettingsScreen } from './screens/settings.js';
 import './ui.js';
 
-const TABS = [['home', 'Home', 'home'], ['species', 'Species', 'list'], ['map', 'Map', 'place'], ['badges', 'Badges', 'star'], ['profile', 'Profile', 'person']];
+const TABS = [['home', 'Home', 'home'], ['species', 'Species', 'list'], ['map', 'Map', 'place'], ['badges', 'Badges', 'rosette'], ['profile', 'Profile', 'person']];
 const screen = document.getElementById('screen');
 const tabs = document.getElementById('tabs');
 
