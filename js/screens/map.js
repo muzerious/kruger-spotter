@@ -1,12 +1,12 @@
 // The park map, drawn on a canvas from the app's own OpenStreetMap extract. Places only, never sightings.
-import { h, clear, icon, fmtDate } from '../util.js';
+import { h, clear, icon, fmtDate, matchesQuery } from '../util.js';
 import { D, PLACE_TYPE_LABEL, placeLabel } from '../data.js';
 import { S, checkIn, lastVisit } from '../store.js';
 import { toast, infoDialog } from '../ui.js';
 
 const LAT0 = -24, LON0 = 31.5, KY = 111.32, KX = Math.cos(LAT0 * Math.PI / 180) * KY;
 const V = { cx: null, cy: null, z: 1 };       // the view survives leaving and coming back
-const UI = { mode: 'map', filter: 'all', sel: null };
+const UI = { mode: 'map', filter: 'all', sel: null, q: '', focus: false };
 let G = null;
 
 function prep() {
@@ -54,7 +54,18 @@ export function MapScreen() {
     h('button', { class: UI.mode === 'map' ? 'on' : '', onclick: () => { UI.mode = 'map'; location.hash = '#/map'; window.dispatchEvent(new Event('ks-refresh')); } }, 'Map'),
     h('button', { class: UI.mode === 'list' ? 'on' : '', onclick: () => { UI.mode = 'list'; window.dispatchEvent(new Event('ks-refresh')); } }, 'List'));
   root.append(head, seg);
-  if (UI.mode === 'list') { root.append(listPane()); return root; }
+  const search = h('label', { class: 'search' }, icon('search'), h('input', { type: 'search', placeholder: 'Search camps and sites', 'aria-label': 'Search camps and sites', autocomplete: 'off', autocapitalize: 'off', value: UI.q }));
+  root.append(search);
+  const sIn = search.querySelector('input');
+  if (UI.mode === 'list') {
+    root.append(listPane());
+    let t = 0;
+    sIn.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { UI.q = sIn.value; const pane = root.querySelector('.listpane'); pane.replaceWith(listPane()); }, 120); });
+    if (UI.focus) { UI.focus = false; setTimeout(() => { sIn.focus(); sIn.setSelectionRange(sIn.value.length, sIn.value.length); }, 0); }
+    return root;
+  }
+  // On the map, starting a search opens the list so the matches can be read.
+  sIn.addEventListener('input', () => { UI.q = sIn.value; UI.mode = 'list'; UI.focus = true; window.dispatchEvent(new Event('ks-refresh')); });
 
   const canvas = h('canvas', { role: 'img', 'aria-label': 'Map of Kruger National Park with camps, gates and picnic sites. Use the list view for a text version.' });
   const wrap = h('div', { class: 'mapwrap' }, canvas,
@@ -240,7 +251,7 @@ function listPane() {
       h('p', { class: 'muted', style: { fontSize: '.88rem' } }, 'Check in at a place to tick it off. Tap one to see it on the map.'));
     for (const type of ['camp', 'gate', 'picnic', 'viewpoint', 'landmark']) {
       const all = D.places.filter((p) => p.type === type);
-      const rows = all.filter((p) => UI.filter === 'all' || (UI.filter === 'visited') === vis.has(p.id));
+      const rows = all.filter((p) => (UI.filter === 'all' || (UI.filter === 'visited') === vis.has(p.id)) && matchesQuery(UI.q, p.name, placeLabel(p), PLACE_TYPE_LABEL[type]));
       if (!rows.length) continue;
       pane.append(h('h2', null, PLACE_TYPE_LABEL[type], ' \u00B7 ', h('small', null, `${all.filter((p) => vis.has(p.id)).length} of ${all.length}`)));
       for (const p of rows) {
@@ -250,6 +261,7 @@ function listPane() {
           last ? passportStamp(p, last) : h('div', { class: 'ring', style: { width: '44px', height: '44px' }, 'aria-label': 'Not visited' })));
       }
     }
+    if (!pane.querySelector('.passrow')) pane.append(h('div', { class: 'empty' }, UI.q.trim() ? 'No camps or sites match. Try another name.' : 'Nothing to show here.'));
   };
   draw();
   return pane;

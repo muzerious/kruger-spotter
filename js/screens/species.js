@@ -1,4 +1,4 @@
-import { h, add, clear, icon, starIcon } from '../util.js';
+import { h, add, clear, icon, starIcon, matchesQuery } from '../util.js';
 import { D, RARITY_LABEL, rarityIdx } from '../data.js';
 import { GROUPS, groupsFor, inGroup, OTHER } from '../groups.js';
 import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfirmToClear } from '../store.js';
@@ -43,7 +43,7 @@ export function SpeciesScreen() {
     if (F.group && !inGroup(s, F.group)) return false;
     if (F.wish && !isWished(s.id)) return false;
     if (F.unseen && seen.has(s.id)) return false;
-    if (F.q) { const q = F.q.toLowerCase(); if (!s.commonName.toLowerCase().includes(q) && !s.scientificName.toLowerCase().includes(q)) return false; }
+    if (F.q && !matchesQuery(F.q, s.commonName, s.scientificName)) return false;
     return true;
   };
 
@@ -97,9 +97,9 @@ export function SpeciesScreen() {
     clear(header);
     const chip = (label, on, fn) => h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
     const catChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' },
-      ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; buildHeader(); refresh(); })),
-      chip('Want to see', F.wish, () => { F.wish = !F.wish; buildHeader(); refresh(); }),
-      chip('Unseen', F.unseen, () => { F.unseen = !F.unseen; buildHeader(); refresh(); }));
+      ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; F.wish = false; F.unseen = false; buildHeader(); refresh(); })),
+      chip('Want to see', F.wish, () => { F.wish = !F.wish; F.cat = null; F.group = null; F.unseen = false; buildHeader(); refresh(); }),
+      chip('Unseen', F.unseen, () => { F.unseen = !F.unseen; F.cat = null; F.group = null; F.wish = false; buildHeader(); refresh(); }));
     const gs = F.cat ? groupsFor(F.cat) : [];
     const groupChips = gs.length ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Groups' },
       ...gs.map((g) => chip(g.label, F.group === g.id, () => { F.group = F.group === g.id ? null : g.id; buildHeader(); refresh(); })),

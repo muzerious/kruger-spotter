@@ -67,3 +67,11 @@ export function toLocalInput(ts) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+
+/** Search by word starts: "bat" finds Bat-eared Fox but not "jubatus" (Cheetah). Every typed word must start a word in the text. */
+export function matchesQuery(query, ...texts) {
+  const q = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!q.length) return true;
+  const words = texts.join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return q.every((t) => words.some((w) => w.startsWith(t)));
+}
