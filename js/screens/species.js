@@ -8,6 +8,13 @@ import { confirmDialog, toast } from '../ui.js';
 export const F = { cat: null, group: null, wish: false, unseen: false, q: '' };
 const PAGE = 60;
 
+/** Common name, or the kind of animal it is ("cat" finds the Cats group), or the scientific name once a word is 4+ letters, so short words don't hit Latin names. */
+function searchHit(s, q) {
+  if (matchesQuery(q, s.commonName)) return true;
+  if (GROUPS.some((g) => g.cat === s.categoryId && matchesQuery(q, g.label) && inGroup(s, g.id))) return true;
+  return q.trim().split(/\s+/).every((t) => t.length >= 4) && matchesQuery(q, s.scientificName);
+}
+
 export function thumb(s, cls = '') {
   return h('img', { class: 'thumb ' + cls, src: 'assets/' + s.image.file, alt: '', loading: 'lazy', decoding: 'async', width: 56, height: 56 });
 }
@@ -43,7 +50,7 @@ export function SpeciesScreen() {
     if (F.group && !inGroup(s, F.group)) return false;
     if (F.wish && !isWished(s.id)) return false;
     if (F.unseen && seen.has(s.id)) return false;
-    if (F.q && !matchesQuery(F.q, s.commonName, s.scientificName)) return false;
+    if (F.q && !searchHit(s, F.q)) return false;
     return true;
   };
 
