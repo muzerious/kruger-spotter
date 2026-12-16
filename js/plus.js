@@ -173,7 +173,7 @@ export async function renderCard(data, format = 'post') {
     items.forEach(([v, label], i) => { const x = 110 + step * (i + .5); ctx.fillStyle = INK; ctx.font = serif(size, 800); ctx.fillText(String(v), x, base); ctx.fillStyle = MUTE; ctx.font = sans(21, 500); ctx.fillText(label, x, base + 28); });
     y = base + (size > 50 ? 66 : 50);
   };
-  const g = data.kind === 'trip' ? (format === 'story' ? 56 : 26) : (format === 'story' ? 40 : 0);
+  const g = data.kind === 'trip' ? (format === 'story' ? 56 : 26) : (format === 'story' ? 40 : 22);
   const heading = (t) => { y += g; ctx.fillStyle = INK; ctx.font = serif(30, 800); ctx.textAlign = 'left'; ctx.fillText(t, 110, y); ctx.fillRect(110, y + 12, 860, 3); ctx.textAlign = 'center'; y += 46; };
 
   stat(data.stats, 60);

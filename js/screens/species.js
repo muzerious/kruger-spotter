@@ -10,7 +10,8 @@ const PAGE = 60;
 
 /** Common name, or the kind of animal it is ("cat" finds the Cats group), or the scientific name once a word is 4+ letters, so short words don't hit Latin names. */
 function searchHit(s, q) {
-  if (matchesQuery(q, s.commonName)) return true;
+  // "Antlion" is one word, so also match it as "ant lion".
+  if (matchesQuery(q, s.commonName, s.id === 'antlion' ? 'ant lion' : '')) return true;
   if (GROUPS.some((g) => g.cat === s.categoryId && matchesQuery(q, g.label) && inGroup(s, g.id))) return true;
   return q.trim().split(/\s+/).every((t) => t.length >= 4) && matchesQuery(q, s.scientificName);
 }
@@ -98,11 +99,22 @@ export function SpeciesScreen() {
     clear(list);
     if (!items.length) list.append(h('div', { class: 'empty' },
       F.wish && !F.q && !F.cat && !F.unseen && !F.seen ? 'Your wishlist is empty. Tap the star beside anything you hope to see.' : 'Nothing matches. Try a different name or clear the filters.'));
+    if (!items.length && (F.q || F.cat || F.wish || F.seen || F.unseen)) list.append(h('div', { style: { textAlign: 'center' } }, h('button', { class: 'btn alt', onclick: () => { Object.assign(F, { cat: null, group: null, wish: false, unseen: false, seen: false, q: '' }); buildHeader(); refresh(); } }, 'Clear filters')));
     more();
     updateSub();
   }
   function buildHeader() {
+    // Rebuilding would jump each chip row back to the start, so keep its position and make sure the chosen chip shows.
+    const scrolls = [...header.querySelectorAll('.chips')].map((c) => c.scrollLeft);
     clear(header);
+    requestAnimationFrame(() => header.querySelectorAll('.chips').forEach((c, i) => {
+      c.scrollLeft = scrolls[i] || 0;
+      const on = c.querySelector('.chip.on');
+      if (!on) return;
+      const box = c.getBoundingClientRect(), chipBox = on.getBoundingClientRect();
+      if (chipBox.left < box.left + 20) c.scrollLeft -= box.left + 20 - chipBox.left;
+      else if (chipBox.right > box.right - 20) c.scrollLeft += chipBox.right - (box.right - 20);
+    }));
     const chip = (label, on, fn) => h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
     const catChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' },
       ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; F.wish = false; F.unseen = false; F.seen = false; buildHeader(); refresh(); })),

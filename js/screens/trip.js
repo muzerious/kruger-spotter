@@ -23,7 +23,7 @@ export function TripScreen(id) {
       : h('p', { class: 'muted' }, 'No check-ins on this trip. Camps and sites you check in at are added here.'),
     h('h2', null, 'What I saw'),
     species.length ? species.map((s) => h('div', { class: 'wrow', role: 'button', tabindex: '0', onclick: () => { location.hash = '#/species/' + s.id; } }, thumb(s, 'sm'), h('div', { class: 'sname' }, s.commonName)))
-      : h('p', { class: 'muted' }, 'Sightings you log from now on are added to it, so you can look back at each trip.'),
+      : h('p', { class: 'muted' }, t.end == null ? 'Sightings you log from now on are added to it, so you can look back at each trip.' : 'Nothing was logged during this trip. Resume it to add more.'),
     h('div', { class: 'pills', style: { marginTop: '24px' } }, tripPlusButtons(t),
       t.end == null ? h('button', { class: 'btn', onclick: () => endTrip(t.id) }, 'End this trip')
         : h('button', { class: 'btn alt', onclick: () => { if (!resumeTrip(t.id)) toast('Another trip is still running. End it first.'); } }, 'Resume this trip'),
