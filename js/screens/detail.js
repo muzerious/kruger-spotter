@@ -31,7 +31,7 @@ export function DetailScreen(id) {
       !seen && h('button', { class: 'btn alt', onclick: () => openSightingSheet(id) }, 'Add details'),
       seen && h('button', { class: 'btn alt', onclick: () => toggleTick(s, () => refresh()) }, 'Remove from my journal')),
     s.description && h('p', { style: { marginTop: '18px' } }, s.description),
-    s.descriptionSourceUrl && h('p', { class: 'credit' }, 'Source: Wikipedia, CC BY-SA 4.0 ', h('a', { href: s.descriptionSourceUrl, target: '_blank', rel: 'noopener' }, 'Open source page')),
+    s.descriptionSourceUrl && h('p', { class: 'credit' }, /wikipedia\.org/.test(s.descriptionSourceUrl) ? 'Source: Wikipedia, CC BY-SA 4.0 ' : `Summarised from ${new URL(s.descriptionSourceUrl).hostname.replace(/^www\./, '')} `, h('a', { href: s.descriptionSourceUrl, target: '_blank', rel: 'noopener' }, 'Open source page')),
     lookalikes.length > 0 && [h('h2', null, 'Easily confused with'),
       ...lookalikes.map((l) => h('div', { class: 'look' },
         h('a', { role: 'link', tabindex: '0', onclick: () => { location.hash = '#/species/' + l.other.id; } }, l.other.commonName), ': ', l.note,
