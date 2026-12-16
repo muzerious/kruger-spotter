@@ -1,3 +1,4 @@
+import { photoFocus } from '../photofocus.js';
 import { h, add, clear, icon, starIcon, matchesQuery } from '../util.js';
 import { D, RARITY_LABEL, rarityIdx } from '../data.js';
 import { GROUPS, groupsFor, inGroup, OTHER } from '../groups.js';
@@ -17,7 +18,7 @@ function searchHit(s, q) {
 }
 
 export function thumb(s, cls = '') {
-  return h('img', { class: 'thumb ' + cls, src: 'assets/' + s.image.file, alt: '', loading: 'lazy', decoding: 'async', width: 56, height: 56 });
+  return h('img', { class: 'thumb ' + cls, style: photoFocus(s.id), src: 'assets/' + s.image.file, alt: '', loading: 'lazy', decoding: 'async', width: 56, height: 56 });
 }
 
 export function rarityText(s) { return rarityIdx(s.rarity) >= 2 ? RARITY_LABEL[s.rarity] : ''; }

@@ -1,3 +1,4 @@
+import { photoFocus } from '../photofocus.js';
 import { h, icon, starIcon, fmtDateTime, plural } from '../util.js';
 import { D, RARITY_LABEL, rarityIdx, isLocationSensitive } from '../data.js';
 import { S, counts, isWished, toggleWish } from '../store.js';
@@ -18,7 +19,7 @@ export function DetailScreen(id) {
   const star = h('button', { class: 'iconbtn', style: { color: 'var(--primary)' }, 'aria-label': (isWished(id) ? 'Remove from want to see' : 'Want to see') + ' ' + s.commonName, onclick: () => { toggleWish(id); } }, starIcon(isWished(id)));
   star.hidden = counts().has(id); // as in the list and the app: nothing to wish for once it is seen
   const body = h('div', { class: 'pagebody' },
-    h('img', { class: 'hero', src: 'assets/' + s.image.file, alt: ai ? `Illustration standing in for ${s.commonName}` : `Photo of ${s.commonName}` }),
+    h('img', { class: 'hero', style: photoFocus(s.id), src: 'assets/' + s.image.file, alt: ai ? `Illustration standing in for ${s.commonName}` : `Photo of ${s.commonName}` }),
     h('p', { class: 'credit' }, ai ? 'Illustration, not a photo of this species. No licensed photo exists yet.'
       : ['Photo: ', s.image.author || 'unknown', ', ', s.image.license, ' ', h('a', { href: s.image.sourceUrl, target: '_blank', rel: 'noopener' }, 'source')]),
     h('h1', { style: { marginTop: '14px' } }, s.commonName),
