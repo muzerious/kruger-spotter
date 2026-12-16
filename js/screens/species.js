@@ -5,7 +5,7 @@ import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfi
 import { confirmDialog, toast } from '../ui.js';
 
 // Filter state lives for the session, so coming back from a species page keeps your place.
-export const F = { cat: null, group: null, wish: false, unseen: false, q: '' };
+export const F = { cat: null, group: null, wish: false, unseen: false, seen: false, q: '' };
 const PAGE = 60;
 
 /** Common name, or the kind of animal it is ("cat" finds the Cats group), or the scientific name once a word is 4+ letters, so short words don't hit Latin names. */
@@ -50,6 +50,7 @@ export function SpeciesScreen() {
     if (F.group && !inGroup(s, F.group)) return false;
     if (F.wish && !isWished(s.id)) return false;
     if (F.unseen && seen.has(s.id)) return false;
+    if (F.seen && !seen.has(s.id)) return false;
     if (F.q && !searchHit(s, F.q)) return false;
     return true;
   };
@@ -73,7 +74,7 @@ export function SpeciesScreen() {
       h('div', { class: 'sbody' }, h('div', { class: 'sname' }, s.commonName), h('div', { class: 'ssci' }, s.scientificName),
         rarityText(s) && h('div', { class: 'srar' }, rarityText(s))),
       h('button', { class: 'star', onclick: (e) => { e.stopPropagation(); toggleWish(s.id, { render: false }); paintRow(el, s); if (F.wish) refresh(); } }),
-      h('button', { class: 'ring', onclick: (e) => { e.stopPropagation(); toggleTick(s, () => { paintRow(el, s); updateSub(); if (F.unseen) refresh(); }); } }));
+      h('button', { class: 'ring', onclick: (e) => { e.stopPropagation(); toggleTick(s, () => { paintRow(el, s); updateSub(); if (F.unseen || F.seen) refresh(); }); } }));
     el.addEventListener('click', () => { location.hash = '#/species/' + s.id; });
     paintRow(el, s);
     return el;
@@ -96,7 +97,7 @@ export function SpeciesScreen() {
     shown = 0;
     clear(list);
     if (!items.length) list.append(h('div', { class: 'empty' },
-      F.wish && !F.q && !F.cat && !F.unseen ? 'Your wishlist is empty. Tap the star beside anything you hope to see.' : 'Nothing matches. Try a different name or clear the filters.'));
+      F.wish && !F.q && !F.cat && !F.unseen && !F.seen ? 'Your wishlist is empty. Tap the star beside anything you hope to see.' : 'Nothing matches. Try a different name or clear the filters.'));
     more();
     updateSub();
   }
@@ -104,9 +105,10 @@ export function SpeciesScreen() {
     clear(header);
     const chip = (label, on, fn) => h('button', { class: 'chip' + (on ? ' on' : ''), 'aria-pressed': on ? 'true' : 'false', onclick: fn }, label);
     const catChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' },
-      ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; F.wish = false; F.unseen = false; buildHeader(); refresh(); })),
-      chip('Want to see', F.wish, () => { F.wish = !F.wish; F.cat = null; F.group = null; F.unseen = false; buildHeader(); refresh(); }),
-      chip('Unseen', F.unseen, () => { F.unseen = !F.unseen; F.cat = null; F.group = null; F.wish = false; buildHeader(); refresh(); }));
+      ...D.cats.map((c) => chip(c.id === 'plants' ? 'Trees & plants' : c.name, F.cat === c.id, () => { F.cat = F.cat === c.id ? null : c.id; F.group = null; F.wish = false; F.unseen = false; F.seen = false; buildHeader(); refresh(); })),
+      chip('Want to see', F.wish, () => { F.wish = !F.wish; F.cat = null; F.group = null; F.unseen = false; F.seen = false; buildHeader(); refresh(); }),
+      chip('Seen', F.seen, () => { F.seen = !F.seen; F.cat = null; F.group = null; F.wish = false; F.unseen = false; buildHeader(); refresh(); }),
+      chip('Unseen', F.unseen, () => { F.unseen = !F.unseen; F.cat = null; F.group = null; F.wish = false; F.seen = false; buildHeader(); refresh(); }));
     const gs = F.cat ? groupsFor(F.cat) : [];
     const groupChips = gs.length ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Groups' },
       ...gs.map((g) => chip(g.label, F.group === g.id, () => { F.group = F.group === g.id ? null : g.id; buildHeader(); refresh(); })),
