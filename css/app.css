@@ -79,6 +79,10 @@ h2 small{font:500 .85rem var(--sans);color:var(--primary)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--outline);border-radius:10px;padding:6px 14px;background:none;font-weight:500;font-size:.9rem;min-height:36px}
 .chip.on{background:var(--secondary);color:var(--on-secondary);border-color:var(--secondary)}
+.statusbar{display:flex;margin-top:12px;border:1.5px solid var(--outline);border-radius:22px;overflow:hidden}
+.statusbar .chip{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:0;min-height:44px;padding:6px 4px;white-space:nowrap}
+.statusbar .chip+.chip{border-left:1.5px solid var(--outline)}
+.statusbar .chip svg{width:16px;height:16px}
 .search{display:flex;align-items:center;gap:10px;border:2px solid var(--outline);border-radius:12px;padding:0 12px;margin-top:12px;background:var(--sc)}
 .search:focus-within{border-color:var(--primary)}
 .search input{flex:1;border:0;background:none;outline:0;font:inherit;color:var(--ink);padding:13px 0;min-width:0}

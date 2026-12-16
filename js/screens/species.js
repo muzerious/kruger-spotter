@@ -133,13 +133,16 @@ export function SpeciesScreen() {
       ...gs.map((g) => chip(g.label, F.group === g.id, () => { F.group = F.group === g.id ? null : g.id; buildHeader(); refresh(); })),
       chip('Everything else', F.group === OTHER, () => { F.group = F.group === OTHER ? null : OTHER; buildHeader(); refresh(); })) : null;
     const status = (label, key) => chip(label, key ? F[key] : !F.wish && !F.seen && !F.unseen, () => { const on = key && !F[key]; F.wish = F.seen = F.unseen = false; if (on) F[key] = true; buildHeader(); refresh(); });
-    const statusChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Seen status' }, status('All', null), status('Seen', 'seen'), status('Unseen', 'unseen'), status('Want to see', 'wish'));
+    // One pick from four, shaped unlike the category chips so the two filters don't read as the same thing.
+    const want = status([starIcon(true), 'Want'], 'wish');
+    want.setAttribute('aria-label', 'Want to see');
+    const statusBar = h('div', { class: 'statusbar', role: 'group', 'aria-label': 'Seen status' }, status('All', null), status('Seen', 'seen'), status('Unseen', 'unseen'), want);
     const input = h('input', { type: 'search', placeholder: 'Search species', 'aria-label': 'Search species', value: F.q, autocomplete: 'off', autocapitalize: 'off' });
     let t = 0;
     input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { F.q = input.value; refresh(); }, 120); });
     add(header, [
       h('h1', null, F.cat ? (F.cat === 'plants' ? 'Trees & plants' : D.catName[F.cat]) : 'Species'), sub,
-      h('label', { class: 'search' }, icon('search'), input), catChips, groupChips, statusChips]);
+      h('label', { class: 'search' }, icon('search'), input), statusBar, catChips, groupChips]);
   }
   buildHeader();
   refresh();
