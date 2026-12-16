@@ -1,6 +1,6 @@
 // Keeps the demo usable after the first visit. Photos, fonts and data are cached as they are used;
 // pages and scripts go to the network first so a new release shows up straight away.
-const CACHE = 'ks-web-v6';
+const CACHE = 'ks-web-v7';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

@@ -16,6 +16,7 @@ export function DetailScreen(id) {
   const ai = s.image.license === 'AI illustration';
 
   const star = h('button', { class: 'iconbtn', style: { color: 'var(--primary)' }, 'aria-label': (isWished(id) ? 'Remove from want to see' : 'Want to see') + ' ' + s.commonName, onclick: () => { toggleWish(id); } }, starIcon(isWished(id)));
+  star.hidden = counts().has(id); // as in the list and the app: nothing to wish for once it is seen
   const body = h('div', { class: 'pagebody' },
     h('img', { class: 'hero', src: 'assets/' + s.image.file, alt: ai ? `Illustration standing in for ${s.commonName}` : `Photo of ${s.commonName}` }),
     h('p', { class: 'credit' }, ai ? 'Illustration, not a photo of this species. No licensed photo exists yet.'

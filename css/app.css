@@ -226,4 +226,7 @@ h2 small{font:500 .85rem var(--sans);color:var(--primary)}
   #printroot tr{break-inside:avoid}
 }
 
-.srow .star[hidden]{display:none}
+.srow .star[hidden],.iconbtn[hidden]{display:none}
+.starhint{display:flex;align-items:center;gap:10px;color:var(--on-sv);font-size:.9rem;padding:4px 0}
+.starhint>.ic,.starhint>svg{width:18px;height:18px;color:var(--primary);flex:none}
+.starhint span{flex:1}

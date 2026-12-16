@@ -1,7 +1,7 @@
 import { h, add, clear, icon, starIcon, matchesQuery } from '../util.js';
 import { D, RARITY_LABEL, rarityIdx } from '../data.js';
 import { GROUPS, groupsFor, inGroup, OTHER } from '../groups.js';
-import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfirmToClear } from '../store.js';
+import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfirmToClear, setField } from '../store.js';
 import { confirmDialog, toast } from '../ui.js';
 
 // Filter state lives for the session, so coming back from a species page keeps your place.
@@ -82,7 +82,7 @@ export function SpeciesScreen() {
       thumb(s),
       h('div', { class: 'sbody' }, h('div', { class: 'sname' }, s.commonName), h('div', { class: 'ssci' }, s.scientificName),
         rarityText(s) && h('div', { class: 'srar' }, rarityText(s))),
-      h('button', { class: 'star', onclick: (e) => { e.stopPropagation(); toggleWish(s.id, { render: false }); paintRow(el, s); if (F.wish) refresh(); } }),
+      h('button', { class: 'star', onclick: (e) => { e.stopPropagation(); toggleWish(s.id, { render: false }); if (!S.starHintDismissed) { S.starHintDismissed = true; list.querySelector('.starhint')?.remove(); } paintRow(el, s); if (F.wish) refresh(); } }),
       h('button', { class: 'ring', onclick: (e) => { e.stopPropagation(); toggleTick(s, () => { paintRow(el, s); updateSub(); if (F.unseen || F.seen) refresh(); }); } }));
     el.addEventListener('click', () => { location.hash = '#/species/' + s.id; });
     paintRow(el, s);
@@ -108,6 +108,8 @@ export function SpeciesScreen() {
     if (!items.length) list.append(h('div', { class: 'empty' },
       F.wish && !F.q && !F.cat && !F.unseen && !F.seen ? 'Your wishlist is empty. Tap the star beside anything you hope to see.' : 'Nothing matches. Try a different name or clear the filters.'));
     if (!items.length && (F.q || F.cat || F.wish || F.seen || F.unseen)) list.append(h('div', { style: { textAlign: 'center' } }, h('button', { class: 'btn alt', onclick: () => { Object.assign(F, { cat: null, group: null, wish: false, unseen: false, seen: false, q: '' }); buildHeader(); refresh(); } }, 'Clear filters')));
+    if (items.length && !S.starHintDismissed) list.append(h('div', { class: 'starhint', role: 'note' }, starIcon(false), h('span', null, 'Tap the star beside an animal to add it to Want to see.'),
+      h('button', { class: 'iconbtn', 'aria-label': 'Dismiss star tip', onclick: () => setField('starHintDismissed', true) }, icon('close'))));
     more();
     updateSub();
   }

@@ -20,6 +20,8 @@ export const GROUPS = [
   G('lizards', 'Lizards & geckos', 'reptiles', ['Scincidae', 'Gekkonidae', 'Lacertidae', 'Cordylidae', 'Gerrhosauridae', 'Agamidae', 'Varanidae', 'Chamaeleonidae']),
   G('shells', 'Tortoises & terrapins', 'reptiles', ['Testudinidae', 'Pelomedusidae']),
   G('trees', 'Trees', 'plants', [], { tag: 'plant:tree' }),
+  G('flowers', 'Flowers', 'plants', [], { tag: 'plant:flower' }),
+  G('grasses', 'Grasses & reeds', 'plants', [], { tag: 'plant:grass' }),
   G('butterflies', 'Butterflies & moths', 'insects', ['Nymphalidae', 'Pieridae', 'Erebidae', 'Sphingidae', 'Lycaenidae', 'Papilionidae']),
   G('dragonflies', 'Dragonflies', 'insects', ['Libellulidae', 'Gomphidae', 'Coenagrionidae', 'Aeshnidae']),
 ];

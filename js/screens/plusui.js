@@ -4,7 +4,7 @@ import { openLayer, toast } from '../ui.js';
 import { renderCard, renderTripMap, yearCardData, yearYears, tripCardData, downloadCsv, printLifeList, download } from '../plus.js';
 
 /** A full-screen dialog with a live preview, Post or Story shape, Share and Save. */
-export function openCardDialog(title, build, filename) {
+export function openCardDialog(title, build, filename, pair) {
   let format = 'post', canvas = null, token = 0;
   const img = h('img', { class: 'cardprev', alt: title + ' preview' });
   const status = h('p', { class: 'muted', style: { textAlign: 'center' } }, 'Drawing\u2026');
@@ -15,9 +15,17 @@ export function openCardDialog(title, build, filename) {
     if (!canvas) return;
     const file = new File([await toBlob()], filename + '.png', { type: 'image/png' });
     try { if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title }); else toast('Sharing images is not supported here. Use Save.'); } catch (e) { /* cancelled */ }
-  } }, 'Share as a ' + format);
+  } }, 'Share\u2026');
+  // A trip's card and map go together: one share where the browser allows it, otherwise both are saved.
+  const bothBtn = pair && h('button', { class: 'btn alt block', style: { marginTop: '10px' }, onclick: async () => {
+    const made = await Promise.all(pair.map(async ([name, make]) => { const c = await make(format); return [name, await new Promise((r) => c.toBlob(r, 'image/png'))]; }));
+    const files = made.map(([name, blob]) => new File([blob], name + '.png', { type: 'image/png' }));
+    if (canShare && navigator.canShare({ files })) { try { await navigator.share({ files, title }); } catch (e) { /* cancelled */ } return; }
+    made.forEach(([name, blob]) => download(name + '-' + format + '.png', blob));
+    toast('Both saved');
+  } }, canShare ? 'Share card and map\u2026' : 'Save card and map');
   const saveBtn = h('button', { class: 'btn alt block', style: { marginTop: '10px' }, onclick: async () => { if (canvas) { download(filename + '-' + format + '.png', await toBlob()); toast('Saved'); } } }, 'Save to device');
-  const paintSeg = () => { clear(seg); [['post', 'Post'], ['story', 'Story']].forEach(([id, label]) => seg.append(h('button', { class: format === id ? 'on' : '', onclick: () => { format = id; paintSeg(); draw(); } }, label))); shareBtn.textContent = 'Share as a ' + format; };
+  const paintSeg = () => { clear(seg); [['post', 'Post'], ['story', 'Story']].forEach(([id, label]) => seg.append(h('button', { class: format === id ? 'on' : '', onclick: () => { format = id; paintSeg(); draw(); } }, label))); };
   async function draw() {
     const mine = ++token; img.style.opacity = '.35'; status.hidden = false;
     const c = await build(format);
@@ -26,7 +34,7 @@ export function openCardDialog(title, build, filename) {
   }
   const page = h('div', { class: 'page', role: 'dialog', 'aria-label': title },
     h('div', { class: 'appbar' }, h('button', { class: 'iconbtn', 'aria-label': 'Close', onclick: () => close() }, icon('close')), h('h3', null, title)),
-    h('div', { class: 'pagebody' }, img, status, seg, h('div', { style: { marginTop: '14px' } }, shareBtn, saveBtn)));
+    h('div', { class: 'pagebody' }, img, status, seg, h('div', { style: { marginTop: '14px' } }, shareBtn, bothBtn, saveBtn)));
   const close = openLayer(page, { dismiss: true });
   paintSeg(); draw();
 }
@@ -44,8 +52,9 @@ export function PlusSection() {
 }
 
 export function tripPlusButtons(trip) {
+  const pair = [['kruger-spotter-trip', (f) => renderCard(tripCardData(trip), f)], ['kruger-spotter-trip-map', (f) => renderTripMap(trip, f)]];
   return [
-    h('button', { class: 'btn tonal', onclick: () => openCardDialog(trip.name, (f) => renderCard(tripCardData(trip), f), 'kruger-spotter-trip') }, 'Trip card'),
-    h('button', { class: 'btn tonal', onclick: () => openCardDialog(trip.name + ': map', (f) => renderTripMap(trip, f), 'kruger-spotter-trip-map') }, 'Trip map'),
+    h('button', { class: 'btn tonal', onclick: () => openCardDialog(trip.name, pair[0][1], pair[0][0], pair) }, 'Trip card'),
+    h('button', { class: 'btn tonal', onclick: () => openCardDialog(trip.name + ': map', pair[1][1], pair[1][0], pair) }, 'Trip map'),
   ];
 }
