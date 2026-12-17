@@ -81,18 +81,14 @@ export function infoDialog({ title, nodes, ok = 'Close' }) {
   const close = openLayer(dlg, { mid: true });
 }
 
-const NUMERALS = { 'species-10': '10', 'species-25': '25', 'species-50': '50', 'species-100': '100', 'species-250': '250' };
 /** A stamp: solid double ring when earned, dashed when not; the woodcut picture is tinted by the ring colour. */
 export function stamp(id, earned, { small = false, big = false } = {}) {
   const el = h('div', { class: 'stamp' + (earned ? ' on' : '') + (small ? ' sm' : '') + (big ? ' big' : ''), 'aria-hidden': 'true' });
-  if (NUMERALS[id]) el.append(h('span', { class: 'num' }, NUMERALS[id]));
-  else {
-    const g = h('span', { class: 'g' });
-    const url = `url(assets/badges/${id}.webp)`;
-    g.style.webkitMaskImage = url;
-    g.style.maskImage = url;
-    el.append(g);
-  }
+  const g = h('span', { class: 'g' });
+  const url = `url(assets/badges/${id}.webp)`;
+  g.style.webkitMaskImage = url;
+  g.style.maskImage = url;
+  el.append(g);
   return el;
 }
 

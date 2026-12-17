@@ -198,9 +198,7 @@ export async function renderCard(data, format = 'post') {
     for (let i = 0; i < n; i++) {
       const b = data.badges[i], x = 110 + step * (i + .5), r = 46;
       ctx.strokeStyle = RUST; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y + r - 12, r, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + r - 12, r - 8, 0, Math.PI * 2); ctx.stroke();
-      const num = { 'species-10': '10', 'species-25': '25', 'species-50': '50', 'species-100': '100', 'species-250': '250' }[b.id];
-      if (num) { ctx.fillStyle = RUST; ctx.font = serif(40, 800); ctx.fillText(num, x, y + r + 2); }
-      else { const img = await loadImg(`assets/badges/${b.id}.webp`); if (img) ctx.drawImage(tinted(img, 120, RUST), x - 34, y + r - 46, 68, 68); }
+      const img = await loadImg(`assets/badges/${b.id}.webp`); if (img) ctx.drawImage(tinted(img, 120, RUST), x - 34, y + r - 46, 68, 68);
       ctx.fillStyle = INK; ctx.font = sans(fit(ctx, b.name, (p) => sans(p, 500), step - 14, 20), 500); ctx.fillText(b.name, x, y + r * 2 + 18);
     }
     y += 130;
