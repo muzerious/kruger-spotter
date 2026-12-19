@@ -1,6 +1,7 @@
 import { photoFocus } from '../photofocus.js';
 import { h, icon, starIcon, fmtDateTime, plural } from '../util.js';
-import { D, RARITY_LABEL, rarityIdx, isLocationSensitive } from '../data.js';
+import { D, isLocationSensitive } from '../data.js';
+import { iucnTag } from './species.js';
 import { S, counts, isWished, toggleWish } from '../store.js';
 import { toast } from '../ui.js';
 import { toggleTick } from './species.js';
@@ -25,7 +26,7 @@ export function DetailScreen(id) {
     h('h1', { style: { marginTop: '14px' } }, s.commonName),
     h('div', { class: 'ssci', style: { fontSize: '1rem' } }, s.scientificName),
     h('p', { style: { marginTop: '8px' } }, h('span', { class: 'tag' }, D.catName[s.categoryId]),
-      h('span', { class: 'muted' }, 'How often recorded: ' + RARITY_LABEL[s.rarity])),
+      iucnTag(s)),
     h('div', { class: 'pills' },
       h('button', { class: 'btn', onclick: () => { if (seen) openSightingSheet(id); else toggleTick(s, () => refresh()); } }, seen ? 'Log another sighting' : 'I saw one'),
       !seen && h('button', { class: 'btn alt', onclick: () => openSightingSheet(id) }, 'Add details'),

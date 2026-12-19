@@ -32,7 +32,7 @@ export function ProfileScreen() {
   if (most || rarest) {
     root.append(h('h2', null, 'Highlights'));
     if (most) root.append(h('div', { class: 'list' }, h('a', { href: '#/species/' + most[0].id }, h('span', null, h('div', { class: 's' }, 'Most seen'), h('div', { class: 't' }, most[0].commonName)), h('span', { class: 'accent' }, plural(most[1], 'sighting')))));
-    if (rarest) root.append(h('div', { class: 'list' }, h('a', { href: '#/species/' + rarest.id }, h('span', null, h('div', { class: 's' }, 'Rarest find'), h('div', { class: 't' }, rarest.commonName)), h('span', { class: 'accent' }, RARITY_LABEL[rarest.rarity]))));
+    if (rarest) root.append(h('div', { class: 'list' }, h('a', { href: '#/species/' + rarest.id }, h('span', null, h('div', { class: 's' }, 'Rarest find'), h('div', { class: 't' }, rarest.commonName)), h('span', { class: 'accent' }, ''))));
   }
 
   root.append(h('div', { class: 'row-h2' }, h('h2', { style: { flex: 1 } }, 'Trips')));

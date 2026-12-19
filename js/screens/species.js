@@ -1,6 +1,6 @@
 import { photoFocus } from '../photofocus.js';
 import { h, add, clear, icon, starIcon, matchesQuery } from '../util.js';
-import { D, RARITY_LABEL, rarityIdx } from '../data.js';
+import { D, RARITY_LABEL, rarityIdx, IUCN } from '../data.js';
 import { GROUPS, groupsFor, inGroup, OTHER } from '../groups.js';
 import { S, counts, isWished, addSighting, deleteSpecies, toggleWish, needsConfirmToClear, setField } from '../store.js';
 import { confirmDialog, toast } from '../ui.js';
@@ -22,6 +22,10 @@ export function thumb(s, cls = '') {
 }
 
 export function rarityText(s) { return rarityIdx(s.rarity) >= 2 ? RARITY_LABEL[s.rarity] : ''; }
+export function iucnTag(s) {
+  const i = IUCN[s.iucn];
+  return i ? h('span', { class: 'iucn', 'aria-label': 'IUCN Red List status: ' + i[0] }, h('i', { style: { background: i[1] } }), i[0]) : null;
+}
 
 /** Ticks or un-ticks one species. Quick tick = one sighting now. */
 export async function toggleTick(s, after) {
@@ -82,7 +86,7 @@ export function SpeciesScreen() {
     const el = h('div', { class: 'srow', role: 'listitem', 'data-id': s.id },
       thumb(s),
       h('div', { class: 'sbody' }, h('div', { class: 'sname' }, s.commonName), h('div', { class: 'ssci' }, s.scientificName),
-        rarityText(s) && h('div', { class: 'srar' }, rarityText(s))),
+        IUCN[s.iucn] && h('div', { class: 'srar' }, iucnTag(s))),
       h('button', { class: 'star', onclick: (e) => { e.stopPropagation(); toggleWish(s.id, { render: false }); if (!S.starHintDismissed) { S.starHintDismissed = true; list.querySelector('.starhint')?.remove(); } paintRow(el, s); if (F.wish) refresh(); } }),
       h('button', { class: 'ring', onclick: (e) => { e.stopPropagation(); toggleTick(s, () => { paintRow(el, s); updateSub(); if (F.unseen || F.seen) refresh(); }); } }));
     el.addEventListener('click', () => { location.hash = '#/species/' + s.id; });

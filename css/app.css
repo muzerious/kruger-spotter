@@ -94,7 +94,9 @@ h2 small{font:500 .85rem var(--sans);color:var(--primary)}
 .thumb.sm{width:40px;height:40px}
 .sname{font-family:var(--serif);font-weight:700;font-size:1.05rem;line-height:1.2}
 .ssci{font-style:italic;font-size:.82rem;color:var(--on-sv)}
-.srar{font-size:.78rem;color:var(--primary);font-weight:600}
+.srar{font-size:.78rem;font-weight:600}
+.iucn{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--ink)}
+.iucn i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .sbody{flex:1;min-width:0}
 .star{flex:none;background:none;border:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.5rem}
 .ring{flex:none;width:52px;height:52px;border-radius:50%;border:2px dashed var(--outline-v);background:none;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:1.6rem}

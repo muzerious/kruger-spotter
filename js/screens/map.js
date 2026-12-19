@@ -23,7 +23,7 @@ function prep() {
   });
   G = {
     boundary, bounds: { x0, y0, x1, y1 }, water,
-    roads: m.roads.map((r) => ({ main: r.main, ref: r.ref, p: pr(r.p) })),
+    roads: m.roads.map((r) => ({ main: r.main, ref: r.ref, lv: r.lv ?? 1, p: pr(r.p) })),
     rivers: m.rivers.map((r) => pr(r.p)),
     places: D.places.map((p) => ({ p, x: (p.lon - LON0) * KX, y: -(p.lat - LAT0) * KY })),
     labels: [['ZIMBABWE', 31.25, -22.1], ['MOZAMBIQUE', 32.15, -23.7], ['LIMPOPO', 30.45, -23.1], ['MPUMALANGA', 30.5, -25.0]].map(([t, lo, la]) => ({ t, x: (lo - LON0) * KX, y: -(la - LAT0) * KY })),
@@ -111,17 +111,19 @@ export function MapScreen() {
     for (const r of g.rivers) { path(r, false); ctx.stroke(); }
     ctx.strokeStyle = road;
     ctx.setLineDash([5, 4]); ctx.lineWidth = 1; ctx.globalAlpha = .65;
-    for (const r of g.roads) if (!r.main) { path(r.p, false); ctx.stroke(); }
+    // H roads always, S roads from 2x, camp roads from 6x
+    const shown = (r) => r.lv === 0 || (r.lv === 1 && V.z >= 2) || (r.lv === 2 && V.z >= 6);
+    for (const r of g.roads) if (!r.main && shown(r)) { path(r.p, false); ctx.stroke(); }
     ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.lineWidth = Math.min(3, 1.4 + V.z * .12);
-    for (const r of g.roads) if (r.main) { path(r.p, false); ctx.stroke(); }
+    for (const r of g.roads) if (r.main && shown(r)) { path(r.p, false); ctx.stroke(); }
     for (const b of g.boundary) { path(b, true); ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.stroke(); }
 
     ctx.font = '600 10px "Public Sans",system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (V.z < 3) { ctx.fillStyle = onsv; for (const l of g.labels) { const [x, y] = toS(l.x, l.y); ctx.fillText(l.t.split('').join('\u200A'), x, y); } }
-    if (V.z >= 5) { // road numbers as sign boxes
+    if (V.z >= 3) { // road numbers as sign boxes: H roads from 3x, S roads from 5x
       ctx.font = '700 10px "Public Sans",system-ui,sans-serif';
       for (const r of g.roads) {
-        if (!r.ref || r.p.length < 4) continue;
+        if (!r.ref || r.p.length < 4 || r.lv === 2 || (r.lv === 1 && V.z < 5)) continue;
         const mid = (r.p.length >> 2) << 1, x = (r.p[mid] - V.cx) * kk + W / 2, y = (r.p[mid + 1] - V.cy) * kk + H / 2;
         if (x < 0 || y < 0 || x > W || y > H || r.p.length * kk < 120) continue;
         const wdt = ctx.measureText(r.ref).width + 8;

@@ -249,7 +249,7 @@ export async function renderTripMap(trip, format = 'post') {
   ctx.fillStyle = '#E9E5CC'; ctx.fillRect(mx, mapTop, mw, mh);
   ctx.fillStyle = '#F2EFDC'; for (const b of bnd) { trace(b, true); ctx.fill(); }
   ctx.strokeStyle = BLUE; ctx.lineWidth = 1.6; for (const r of D.map.rivers) { trace(r.p, false); ctx.stroke(); }
-  ctx.strokeStyle = 'rgba(37,36,27,.45)'; ctx.lineWidth = 1.2; for (const r of D.map.roads) if (r.main) { trace(r.p, false); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(37,36,27,.45)'; ctx.lineWidth = 1.2; for (const r of D.map.roads) if (r.main && (r.lv ?? 1) < 2) { trace(r.p, false); ctx.stroke(); }
   ctx.strokeStyle = INK; ctx.lineWidth = 3; for (const b of bnd) { trace(b, true); ctx.stroke(); }
   // route between stops in the order visited, then numbered stops
   if (stops.length > 1) { ctx.strokeStyle = RUST; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); stops.forEach((p, i) => { const [x, y] = P(p.lon, p.lat); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]); }

@@ -21,6 +21,8 @@ export async function loadData() {
 
 export const RARITY = ['COMMON', 'UNCOMMON', 'RARE', 'VERY_RARE'];
 export const RARITY_LABEL = { COMMON: 'Common', UNCOMMON: 'Uncommon', RARE: 'Rare', VERY_RARE: 'Very rare' };
+// Global IUCN Red List category, shown from Near Threatened up (IUCN places no restriction on the categories).
+export const IUCN = { NT: ['Near Threatened', '#9bb81a'], VU: ['Vulnerable', '#e0b400'], EN: ['Endangered', '#fc7f3f'], CR: ['Critically Endangered', '#d81e05'], EW: ['Extinct in the Wild', '#542344'], EX: ['Extinct', '#000'] };
 export const rarityIdx = (r) => Math.max(0, RARITY.indexOf(String(r || '').toUpperCase()));
 
 /** Rhino sightings never carry a location or a note (poaching risk). */
